@@ -23,6 +23,7 @@ export default function Home() {
         <ProjectCard
           title="PsychTime"
           oneLiner="A journaling app that helps people notice patterns in their thoughts"
+          stage="Working app"
           builtWith = "Flutter"
         />
         
