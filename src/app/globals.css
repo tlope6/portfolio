@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #130918;
+  --color-violet: #6A3683;
+  --color-paper: #EDE6F8;
+}
