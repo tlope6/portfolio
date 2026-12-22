@@ -1,12 +1,40 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import GuidedDemo from "../../components/GuidedDemo";
 
 export const metadata: Metadata = {
   title: "SketchSpeak | Tatiana Lopez",
   description:
     "A phone interface for editing AI images by sketching, pointing and talking.",
 };
+
+const demoSteps = [
+  {
+    title: "Who it's for",
+    text: "Someone who knows what they want an image to look like but can't describe it in a prompt.",
+  },
+  {
+    title: "What's hard today",
+    text: "The AI guesses wrong, and people rewrite the prompt again and again.",
+  },
+  {
+    title: "Watch it work",
+    text: "Circle part of an image, say what should change, and see a preview first.",
+  },
+  {
+    title: "Why it matters",
+    text: "People can correct a misunderstanding before anything is generated.",
+  },
+  {
+    title: "Try it",
+    text: "Open the prototype and click through it yourself.",
+    link: {
+      href: "https://www.figma.com/proto/ptigYLs4ZxECUS5IgwwGiE/SketchSpeak-Frameworks?node-id=0-1&t=G3eLflO4Fniv2J5V-1",
+      label: "Try the Figma prototype",
+    },
+  },
+];
 
 export default function SketchSpeakPage() {
   return (
@@ -37,11 +65,7 @@ export default function SketchSpeakPage() {
           className="mt-6 h-auto w-full rounded-lg"
         />
 
-        <h2 className="mt-8 text-2xl font-bold">Who it&apos;s for</h2>
-        <p className="mt-2">
-          Someone who knows what they want an image to look like but can&apos;t
-          describe it in a prompt.
-        </p>
+        <GuidedDemo steps={demoSteps} />
 
         <h2 className="mt-8 text-2xl font-bold">The problem</h2>
         <p className="mt-2">
@@ -61,11 +85,6 @@ export default function SketchSpeakPage() {
           The AI shows what it understood before it acts, previews changes and
           sums up the result. That adds a step, but it lowers the risk of
           getting the wrong image.
-        </p>
-
-        <h2 className="mt-8 text-2xl font-bold">Why it matters</h2>
-        <p className="mt-2">
-          People can correct a misunderstanding before anything is generated.
         </p>
 
         <h2 className="mt-8 text-2xl font-bold">Built with</h2>

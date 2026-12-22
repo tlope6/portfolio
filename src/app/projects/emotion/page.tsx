@@ -1,11 +1,39 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import GuidedDemo from "../../components/GuidedDemo";
 
 export const metadata: Metadata = {
   title: "eMotion | Tatiana Lopez",
   description: "A webcam app that reads hand gestures and responds with calming prompts.",
 };
+
+const demoSteps = [
+  {
+    title: "Who it's for",
+    text: "Someone who is overwhelmed and can't easily put it into words.",
+  },
+  {
+    title: "What's hard today",
+    text: "Typing or talking about a feeling is hardest when the feeling is strongest.",
+  },
+  {
+    title: "Watch it work",
+    text: "Make a hand gesture, and eMotion shows which emotion it sees and how confident it is. Then it answers with a short, supportive message.",
+  },
+  {
+    title: "Why it matters",
+    text: "People can share how they feel without words and without touching the keyboard.",
+  },
+  {
+    title: "Try it",
+    text: "Look through the code, or keep reading to see how we built it.",
+    link: {
+      href: "https://github.com/tlope6/eMotion",
+      label: "See the code on GitHub",
+    },
+  },
+];
 
 export default function EmotionPage() {
   return (
@@ -35,16 +63,7 @@ export default function EmotionPage() {
           className="mt-6 h-auto w-full rounded-lg"
         />
 
-        <h2 className="mt-8 text-2xl font-bold">Who it&apos;s for</h2>
-        <p className="mt-2">
-          Someone who is overwhelmed and can&apos;t easily put it into words.
-        </p>
-
-        <h2 className="mt-8 text-2xl font-bold">The problem</h2>
-        <p className="mt-2">
-          Typing or talking about a feeling is hardest when the feeling is
-          strongest.
-        </p>
+        <GuidedDemo steps={demoSteps} />
 
         <h2 className="mt-8 text-2xl font-bold">What we built</h2>
         <p className="mt-2">
