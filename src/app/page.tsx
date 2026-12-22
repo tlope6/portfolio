@@ -1,119 +1,236 @@
-import ProjectCard from "./components/ProjectCard";
-import { project } from "./content/projects";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import ContactPopup from "./components/ContactPopup";
+import DesktopIcon from "./components/DesktopIcon";
+import type { IconName } from "./components/DesktopIcon";
+import DesktopWindow from "./components/DesktopWindow";
+import Draggable from "./components/Draggable";
+import DoodlePad from "./components/DoodlePad";
+import FollowPointer from "./components/FollowPointer";
+import IdBadge from "./components/IdBadge";
+import Laptop from "./components/Laptop";
+import ProjectPlayer from "./components/ProjectPlayer";
+import PurpleCamera from "./components/PurpleCamera";
+import Wallpaper from "./components/Wallpaper";
+import type { WallpaperKind } from "./components/Wallpaper";
+import ClickSpark from "./components/reactbits/ClickSpark";
+
+type WindowId = "projects" | "about" | "contact" | "camera" | "doodles";
+
+const icons: { id: WindowId; label: string; icon: IconName }[] = [
+  { id: "projects", label: "Projects", icon: "player" },
+  { id: "about", label: "About me", icon: "badge" },
+  { id: "contact", label: "Contact", icon: "contact" },
+  { id: "camera", label: "Camera", icon: "camera" },
+  { id: "doodles", label: "Doodles", icon: "doodle" },
+];
+
+const wallpapers: WallpaperKind[] = ["liquid", "glitter", "swirl"];
+
+// Where each window opens. On a phone they all use the full width.
+const places: Record<WindowId, string> = {
+  projects: "inset-x-2 top-2 md:right-auto md:left-36 md:top-6 md:w-[32rem]",
+  about: "inset-x-2 top-0 md:left-auto md:right-6 md:top-0 md:w-72",
+  contact: "inset-x-2 top-2 md:right-auto md:left-72 md:top-96 md:w-96",
+  camera: "inset-x-2 top-2 md:right-auto md:left-48 md:top-20 md:w-[38rem]",
+  doodles: "inset-x-2 top-2 md:right-auto md:left-56 md:top-16 md:w-[36rem]",
+};
 
 export default function Home() {
+  // "laptop" shows the opening scene, "zooming" shows both, "desktop" shows only the desktop
+  const [scene, setScene] = useState<"laptop" | "zooming" | "desktop">("laptop");
+  const desktopRef = useRef<HTMLDivElement>(null);
+  // The open windows, from back to front. The last one is on top.
+  const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
+  const [wallpaper, setWallpaper] = useState<WallpaperKind>("liquid");
+  const front = openWindows[openWindows.length - 1];
+
+  // Opening a window and bringing it to the front are the same move:
+  // take it out of the list, then add it back at the end.
+  function openWindow(id: WindowId) {
+    setOpenWindows((list) => [...list.filter((item) => item !== id), id]);
+  }
+
+  function closeWindow(id: WindowId) {
+    setOpenWindows((list) => list.filter((item) => item !== id));
+    // Wait for the icons to be back on screen, then return to the one that opened it
+    requestAnimationFrame(() => document.getElementById(`icon-${id}`)?.focus());
+  }
+
+  function enterDesktop() {
+    const hasRoom = window.matchMedia("(min-width: 768px)").matches;
+    const saved = wallpapers.find((item) => item === localStorage.getItem("wallpaper"));
+    if (saved) setWallpaper(saved);
+    // Visitors who ask for less motion go straight to the desktop
+    const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setScene(lessMotion ? "desktop" : "zooming");
+    setOpenWindows(hasRoom ? ["about", "projects"] : []);
+  }
+
+  function changeWallpaper() {
+    const next = wallpapers[(wallpapers.indexOf(wallpaper) + 1) % wallpapers.length];
+    setWallpaper(next);
+    // The browser remembers this choice for the next visit
+    localStorage.setItem("wallpaper", next);
+  }
+
+  // Escape closes the window in front
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && front) closeWindow(front);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [front]);
+
+  // The Enter button is gone once the desktop opens, so move keyboard focus there
+  useEffect(() => {
+    if (scene === "desktop") desktopRef.current?.focus({ preventScroll: true });
+  }, [scene]);
+
+  const windows: Record<WindowId, ReactNode> = {
+    projects: (
+      <DesktopWindow
+        title="Project player"
+        isActive={front === "projects"}
+        onFocus={() => openWindow("projects")}
+        onClose={() => closeWindow("projects")}
+      >
+        <ProjectPlayer />
+      </DesktopWindow>
+    ),
+    about: <IdBadge onFocus={() => openWindow("about")} onClose={() => closeWindow("about")} />,
+    contact: (
+      <DesktopWindow
+        title="New message"
+        isActive={front === "contact"}
+        onFocus={() => openWindow("contact")}
+        onClose={() => closeWindow("contact")}
+      >
+        <ContactPopup />
+      </DesktopWindow>
+    ),
+    camera: (
+      <DesktopWindow
+        title="Camera"
+        isActive={front === "camera"}
+        onFocus={() => openWindow("camera")}
+        onClose={() => closeWindow("camera")}
+      >
+        <PurpleCamera />
+      </DesktopWindow>
+    ),
+    doodles: (
+      <DesktopWindow
+        title="Doodles"
+        isActive={front === "doodles"}
+        onFocus={() => openWindow("doodles")}
+        onClose={() => closeWindow("doodles")}
+      >
+        <DoodlePad />
+      </DesktopWindow>
+    ),
+  };
+
+  const laptopScene = (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <FollowPointer>
+        <Wallpaper kind="glitter" />
+      </FollowPointer>
+      <Laptop onEnter={enterDesktop} />
+    </div>
+  );
+
+  const desktopScene = (
+    <div
+      ref={desktopRef}
+      tabIndex={-1}
+      // Once the desktop has faded in, the laptop behind it can go
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setScene("desktop");
+      }}
+      className={`fixed inset-0 flex flex-col overflow-hidden outline-none ${
+        scene === "zooming" ? "animate-arrive" : ""
+      }`}
+    >
+      <Wallpaper kind={wallpaper} />
+      <h1 className="sr-only">Tatiana Lopez&apos;s desktop</h1>
+
+      <div className="relative flex-1 overflow-auto">
+        <div className={`flex-wrap gap-x-6 gap-y-3 p-4 md:flex md:w-28 md:flex-col md:gap-2 ${
+            openWindows.length > 0 ? "hidden" : "flex"
+          }`}>
+          {icons.map((item) => (
+            <DesktopIcon
+              key={item.id}
+              id={`icon-${item.id}`}
+              label={item.label}
+              icon={item.icon}
+              onOpen={() => openWindow(item.id)}
+            />
+          ))}
+        </div>
+
+        {icons
+          .filter((item) => openWindows.includes(item.id))
+          .map((item) => (
+            <Draggable
+              key={item.id}
+              className={`pb-4 ${places[item.id]}`}
+              zIndex={10 + openWindows.indexOf(item.id)}
+            >
+              {windows[item.id]}
+            </Draggable>
+          ))}
+      </div>
+
+      {/* Taskbar */}
+      <nav
+        aria-label="Taskbar"
+        className="relative flex items-center gap-2 border-t-2 border-lilac bg-plum p-2 font-pixel text-white"
+      >
+        <div className="flex flex-1 gap-2 overflow-x-auto">
+          {icons
+            .filter((item) => openWindows.includes(item.id))
+            .map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => openWindow(item.id)}
+                className={`shrink-0 rounded px-3 py-1 ${
+                  front === item.id ? "bg-violet outline-2 -outline-offset-2 outline-lilac" : "bg-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+        </div>
+        <button type="button" onClick={changeWallpaper} className="shrink-0 rounded bg-ink px-3 py-1">
+          Wallpaper
+        </button>
+        <Link href="/quick" className="shrink-0 rounded bg-paper px-3 py-1 text-violet">
+          Quick view
+        </Link>
+      </nav>
+    </div>
+  );
+
   return (
-    <main className="min-h-screen bg-paper p-8 text-ink">
-      <h1 className="text-4xl font-bold text-violet">Tatiana Lopez</h1>
-      <p>I build prototypes that show people why a product matters to them.</p>
-      <p>Technical Product Manager · Technical Sales Engineer</p>
-
-      <h2 className="mt-8 text-2xl font-bold">Projects</h2>
-      <section className="mt-4 grid gap-6 md:grid-cols-3">
-        {project.map((project) => (
-          <ProjectCard
-            key={project.slug}
-            title={project.title}
-            oneLiner={project.oneLiner}
-            stage={project.stage}
-            builtWith={project.builtWith}
-            href={project.href}
-            image={project.image}
-          />
-        ))}
-      </section>
-
-      <h2 className="mt-8 text-2xl font-bold">Education</h2>
-      <h3 className="mt-4 font-bold">University of Illinois Chicago</h3>
-      <p>BS in Computer Science, minor in Psychology</p>
-      <p>Expected May 2027</p>
-
-      <h2 className="mt-8 text-2xl font-bold">Experience</h2>
-
-      <h3 className="mt-4 font-bold">HERE Technologies, Sales &amp; Customer Intern</h3>
-      <p>June to August 2026, Chicago</p>
-      <ul className="list-disc pl-6">
-        <li>
-          Worked with a sales team member on a fleet and on-demand mobility demo
-          that showed customers what HERE&apos;s platform can do.
-        </li>
-        <li>
-          Built an internal knowledge system with another intern, so the BSA team
-          could keep its information in one place.
-        </li>
-        <li>Added AI search, so the team could ask a question and find relevant solutions.</li>
-      </ul>
-
-      <h3 className="mt-6 font-bold">Extern, Supply Chain Document Processing Extern</h3>
-      <p>March to June 2026, remote</p>
-      <ul className="list-disc pl-6">
-        <li>Built Python tools that read pharmaceutical documents automatically, cutting manual work.</li>
-        <li>
-          Created a chatbot for asking questions about supply chain data, which
-          reached 80% user satisfaction.
-        </li>
-        <li>Developed AI document search (RAG) that answers from the documents themselves.</li>
-        <li>Compared OCR engines to see which handled complex document layouts best.</li>
-        <li>
-          Automated how documents are sorted and routed, and connected each part
-          into one end-to-end pipeline.
-        </li>
-      </ul>
-
-      <h3 className="mt-6 font-bold">McDonald&apos;s Corporation, Software Engineer Intern</h3>
-      <p>May 2024, Chicago</p>
-      <ul className="list-disc pl-6">
-        <li>
-          Designed and built an interactive prototype that turned onboarding for
-          new hires into a game.
-        </li>
-        <li>Improved it with feedback from users and colleagues in other teams.</li>
-        <li>
-          Worked across teams to connect Squarespace and third-party tools,
-          making the workflow more efficient.
-        </li>
-        <li>Used data analysis to find ways to improve the onboarding process.</li>
-      </ul>
-
-      <h2 className="mt-8 text-2xl font-bold">Skills</h2>
-      <ul className="mt-4 list-disc pl-6">
-        <li>
-          <strong>Languages:</strong> Python, Java, C++, C, JavaScript, SQL, Go,
-          HTML and CSS
-        </li>
-        <li>
-          <strong>Prototyping and demos:</strong> Figma, React, Three.js, Mapbox
-          GL JS, Tailwind CSS, Flutter, Streamlit
-        </li>
-        <li>
-          <strong>AI and data:</strong> scikit-learn, OpenCV, MediaPipe, spaCy,
-          Hugging Face Transformers, OCR, RAG, NumPy, Plotly
-        </li>
-        <li>
-          <strong>Backend and tools:</strong> Node.js, Express, FastAPI,
-          PostgreSQL, Supabase, Git, Linux
-        </li>
-      </ul>
-
-      <h2 className="mt-8 text-2xl font-bold">Contact</h2>
-      <p className="mt-4">Hiring, building something, or just curious? Say hi.</p>
-      <ul className="mt-2 flex flex-wrap gap-6">
-        <li>
-          <a className="text-violet underline" href="mailto:tatianamlopez27@gmail.com">
-            Email
-          </a>
-        </li>
-        <li>
-          <a className="text-violet underline" href="https://www.linkedin.com/in/tatianamlopez">
-            LinkedIn
-          </a>
-        </li>
-        <li>
-          <a className="text-violet underline" href="https://github.com/tlope6">
-            GitHub
-          </a>
-        </li>
-      </ul>
+    <main>
+      {/* Little stars burst from every click, except while someone is doodling */}
+      <ClickSpark
+        shape="star"
+        sparkColor={["#ffffff", "#E1CCF8", "#B698E1"]}
+        sparkSize={18}
+        sparkRadius={42}
+        disabled={front === "doodles"}
+      >
+        {scene !== "desktop" && laptopScene}
+        {scene !== "laptop" && desktopScene}
+      </ClickSpark>
     </main>
   );
 }

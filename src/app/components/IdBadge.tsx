@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { experience } from "../content/experience";
+import { portrait } from "../content/photos";
 
 type IdBadgeProps = {
-  onFocus: () => void;
-  onClose: () => void;
+  onFocus?: () => void;
+  // Leave this out when the badge should always stay on the page
+  onClose?: () => void;
 };
 
 export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
@@ -20,12 +23,13 @@ export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
       aria-label="About me"
       onPointerDown={onFocus}
       onFocusCapture={onFocus}
-      className="mx-auto w-72"
+      className="mx-auto w-72 origin-top motion-safe:animate-swing"
     >
+      <div data-drag-handle className={onClose ? "select-none md:cursor-grab md:touch-none md:active:cursor-grabbing" : ""}>
       {/* Lanyard and metal clip */}
       <svg aria-hidden="true" viewBox="0 0 288 90" className="block w-full">
-        <path d="M112 0 L144 58 L176 0" fill="none" stroke="#6A3683" strokeWidth="18" />
-        <path d="M112 0 L144 58 L176 0" fill="none" stroke="#E1CCF8" strokeWidth="1.5" strokeDasharray="5 4" />
+        <path d="M112 0 L144 58 L176 0" fill="none" stroke="#B698E1" strokeWidth="18" />
+        <path d="M112 0 L144 58 L176 0" fill="none" stroke="#4F2E62" strokeWidth="1.5" strokeDasharray="5 4" />
         <circle cx="144" cy="52" r="11" fill="#dcd7e6" />
         <rect x="139" y="60" width="10" height="30" rx="4" fill="#c4bdd3" />
       </svg>
@@ -39,13 +43,24 @@ export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
         >
           <div className={side} inert={isFlipped}>
             <div className="flex size-full flex-col items-center rounded-lg bg-paper p-4 text-center text-ink">
-              {/* Replace these initials with your photo */}
-              <div
-                aria-hidden="true"
-                className="flex size-28 items-center justify-center rounded-lg bg-violet font-pixel text-5xl text-white"
-              >
-                TL
-              </div>
+              {/* Shows your initials until you add a portrait in content/photos.ts */}
+              {portrait ? (
+                <Image
+                  src={portrait.src}
+                  alt={portrait.alt}
+                  width={224}
+                  height={224}
+                  draggable={false}
+                  className="size-28 rounded-lg object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex size-28 items-center justify-center rounded-lg bg-violet font-pixel text-5xl text-white"
+                >
+                  TL
+                </div>
+              )}
               <h2 className="mt-3 text-2xl font-bold text-violet">Tatiana Lopez</h2>
               <p>Computer science and psychology</p>
               <p className="text-sm">University of Illinois Chicago, class of 2027</p>
@@ -72,6 +87,8 @@ export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
         </div>
       </div>
 
+      </div>
+
       <div className="mt-3 flex justify-center gap-3">
         <button
           type="button"
@@ -80,14 +97,16 @@ export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
         >
           {isFlipped ? "Show front" : "See experience"}
         </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close About me"
-          className="rounded border-2 border-white bg-plum px-4 py-1 text-white"
-        >
-          Close
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close About me"
+            className="rounded border-2 border-white bg-plum px-4 py-1 text-white"
+          >
+            Close
+          </button>
+        )}
       </div>
     </section>
   );

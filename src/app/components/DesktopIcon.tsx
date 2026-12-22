@@ -1,4 +1,4 @@
-export type IconName = "player" | "badge" | "contact" | "doodle";
+export type IconName = "player" | "badge" | "contact" | "doodle" | "camera";
 
 // Each icon is a small drawing made for this site
 const drawings = {
@@ -31,6 +31,16 @@ const drawings = {
       <rect x="5" y="7" width="34" height="34" rx="3" fill="#EDE6F8" />
       <path d="M11 31 C15 19 20 35 25 24" fill="none" stroke="#9B6EAB" strokeWidth="3" strokeLinecap="round" />
       <path d="M26 29 L41 10 L45 13 L30 32 L24 34 Z" fill="#6A3683" />
+    </>
+  ),
+  camera: (
+    <>
+      <rect x="14" y="7" width="13" height="7" rx="2" fill="#E1CCF8" />
+      <rect x="4" y="12" width="40" height="28" rx="4" fill="#B698E1" />
+      <circle cx="24" cy="26" r="10" fill="#6A3683" />
+      <circle cx="24" cy="26" r="6.5" fill="#130918" />
+      <circle cx="21.5" cy="23.5" r="2" fill="#ffffff" />
+      <rect x="36" y="16" width="5" height="3" rx="1" fill="#E1CCF8" />
     </>
   ),
 };

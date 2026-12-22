@@ -13,3 +13,30 @@
 @theme inline {
   --font-pixel: var(--font-pixelify), monospace;
 }
+
+@theme {
+  /* The badge swings gently when it appears */
+  --animate-swing: swing 1.6s ease-out;
+
+  @keyframes swing {
+    0% { transform: rotate(5deg); }
+    30% { transform: rotate(-3.5deg); }
+    60% { transform: rotate(2deg); }
+    80% { transform: rotate(-1deg); }
+    100% { transform: rotate(0); }
+  }
+
+  /* The desktop appears during the last part of the laptop's zoom */
+  --animate-arrive: arrive 350ms ease-out 600ms both;
+
+  @keyframes arrive {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

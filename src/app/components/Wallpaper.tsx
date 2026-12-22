@@ -1,5 +1,8 @@
-// Two wallpapers drawn with code:
-// "liquid" has soft folds with glowing lines, "glitter" has stars and sparkly threads.
+// Three wallpapers drawn with code:
+// "liquid" has soft folds with glowing lines, "glitter" has stars and sparkly threads,
+// and "swirl" has curls and speckles like printed fabric.
+
+export type WallpaperKind = "liquid" | "glitter" | "swirl";
 
 const stars = [
   [90, 90, 16], [255, 215, 9], [420, 70, 12], [610, 160, 8], [800, 60, 15],
@@ -28,7 +31,43 @@ const liquidLines = [
   "M640 820 C 720 700, 880 740, 1000 690 S 1140 720, 1220 640",
 ];
 
-export default function Wallpaper({ kind }: { kind: "liquid" | "glitter" }) {
+// A curl that winds out from its centre. Numbers are rounded so the server
+// and the browser always draw exactly the same line.
+function curlPath(x: number, y: number, size: number, turns: number, start: number) {
+  const steps = 60;
+  let path = "";
+  for (let i = 0; i <= steps; i++) {
+    const angle = start + (i / steps) * turns * Math.PI * 2;
+    const distance = size * (0.08 + 0.92 * (i / steps));
+    const px = Math.round(x + Math.cos(angle) * distance);
+    const py = Math.round(y + Math.sin(angle) * distance);
+    path += `${i === 0 ? "M" : "L"}${px} ${py} `;
+  }
+  return path;
+}
+
+const curls = [
+  [130, 150, 100, 2, 0], [370, 90, 70, -1.8, 1], [600, 210, 115, 2.2, 2], [860, 110, 80, 1.8, 4],
+  [1080, 210, 110, -2.1, 0], [240, 400, 110, -2.2, 3], [480, 480, 80, 1.8, 5], [780, 420, 120, -2, 1],
+  [1040, 500, 85, 1.9, 2], [110, 660, 95, 1.9, 1], [390, 690, 100, -2, 4], [650, 690, 85, 2, 0],
+  [920, 700, 100, 2.1, 3], [1150, 720, 70, -1.7, 5],
+];
+
+const speckles = Array.from({ length: 160 }, (_, i) => [
+  (i * 397 + ((i * i) % 211) * 7) % 1200,
+  (i * 241 + ((i * i) % 157) * 11) % 800,
+]);
+
+// Soft clouds of color: x, y, width, height, color
+const clouds: [number, number, number, number, string][] = [
+  [180, 120, 340, 220, "#b698e1"],
+  [620, 420, 300, 250, "#4f2e62"],
+  [1040, 220, 290, 310, "#6b4fb5"],
+  [300, 700, 360, 210, "#5a3f9e"],
+  [900, 720, 350, 210, "#9b6eab"],
+];
+
+export default function Wallpaper({ kind }: { kind: WallpaperKind }) {
   const isLiquid = kind === "liquid";
 
   return (
@@ -44,33 +83,60 @@ export default function Wallpaper({ kind }: { kind: "liquid" | "glitter" }) {
           <stop offset="0.5" stopColor={isLiquid ? "#75609f" : "#6a3683"} />
           <stop offset="1" stopColor={isLiquid ? "#5f4790" : "#3d2358"} />
         </linearGradient>
-        <filter id={`${kind}-blur`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={isLiquid ? 45 : 60} />
-        </filter>
-        <filter id={`${kind}-glow`} x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="9" />
-        </filter>
+        {/* Each cloud fades out from its middle. This looks like blur but is far quicker to draw. */}
+        {clouds.map(([, , , , color], index) => (
+          <radialGradient key={color} id={`${kind}-cloud-${index}`}>
+            <stop offset="0" stopColor={color} />
+            <stop offset="0.35" stopColor={color} stopOpacity="0.85" />
+            <stop offset="0.6" stopColor={color} stopOpacity="0.42" />
+            <stop offset="0.8" stopColor={color} stopOpacity="0.12" />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+        ))}
       </defs>
 
       <rect width="1200" height="800" fill={`url(#${kind}-base)`} />
 
       {/* Soft clouds of color */}
-      <g filter={`url(#${kind}-blur)`} opacity={isLiquid ? 0.55 : 0.45}>
-        <ellipse cx="180" cy="120" rx="240" ry="120" fill="#b698e1" />
-        <ellipse cx="620" cy="420" rx="200" ry="150" fill="#4f2e62" />
-        <ellipse cx="1040" cy="220" rx="190" ry="210" fill="#6b4fb5" />
-        <ellipse cx="300" cy="700" rx="260" ry="110" fill="#5a3f9e" />
-        <ellipse cx="900" cy="720" rx="250" ry="110" fill="#9b6eab" />
+      <g opacity={isLiquid ? 0.55 : 0.45}>
+        {clouds.map(([x, y, width, height, color], index) => (
+          <ellipse key={color} cx={x} cy={y} rx={width} ry={height} fill={`url(#${kind}-cloud-${index})`} />
+        ))}
       </g>
 
-      {isLiquid ? (
+      {kind === "swirl" && (
+        <>
+          <g fill="none" stroke="#c9a2e6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity="0.6">
+            {curls.map(([x, y, size, turns, start]) => (
+              <path key={`${x}-${y}`} d={curlPath(x, y, size, turns, start)} />
+            ))}
+          </g>
+          <g fill="#f3e6ff" opacity="0.75">
+            {speckles.map(([x, y], index) => (
+              <circle key={index} cx={x} cy={y} r={index % 5 === 0 ? 2.5 : 1.3} />
+            ))}
+          </g>
+          <g fill="#ecd5ff">
+            {curls.filter((_, index) => index % 2 === 0).map(([x, y]) => (
+              <path key={`${x}-${y}`} d={starPath(x, y, 24)} />
+            ))}
+          </g>
+        </>
+      )}
+
+      {isLiquid && (
         liquidLines.map((line) => (
           <g key={line} fill="none" strokeLinecap="round">
-            <path d={line} stroke="#b9b4ff" strokeWidth="16" opacity="0.55" filter="url(#liquid-glow)" />
+            {/* Wide, faint lines stacked up make the glow */}
+            {[48, 40, 33, 26, 20, 14, 9].map((width) => (
+              <path key={width} d={line} stroke="#b9b4ff" strokeWidth={width} opacity="0.065" />
+            ))}
             <path d={line} stroke="#e9e6ff" strokeWidth="3" opacity="0.75" />
           </g>
         ))
-      ) : (
+      )}
+
+      {kind === "glitter" && (
         <>
           <g fill="none" stroke="#efe6ff" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="0.5 5" opacity="0.7">
             {glitterLines.map((line) => (

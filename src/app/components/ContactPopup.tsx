@@ -33,6 +33,9 @@ export default function ContactPopup() {
         <button type="button" onClick={copyEmail} className="rounded bg-violet px-3 py-1 font-bold text-white">
           Copy email
         </button>
+        <a href={`mailto:${email}`} className="text-violet underline">
+          Email me
+        </a>
         <a href="https://www.linkedin.com/in/tatianamlopez" className="text-violet underline">
           LinkedIn
         </a>
