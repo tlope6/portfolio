@@ -9,3 +9,7 @@
   --color-lilac: #B698E1;
   --color-mist: #E1CCF8;
 }
+
+@theme inline {
+  --font-pixel: var(--font-pixelify), monospace;
+}
