@@ -17,9 +17,16 @@ export default function Home() {
             oneLiner={project.oneLiner}
             stage={project.stage}
             builtWith={project.builtWith}
+            href={project.href}
+            image={project.image}
           />
         ))}
       </section>
+
+      <h2 className="mt-8 text-2xl font-bold">Education</h2>
+      <h3 className="mt-4 font-bold">University of Illinois Chicago</h3>
+      <p>BS in Computer Science, minor in Psychology</p>
+      <p>Expected May 2027</p>
 
       <h2 className="mt-8 text-2xl font-bold">Experience</h2>
 
@@ -38,7 +45,7 @@ export default function Home() {
       </ul>
 
       <h3 className="mt-6 font-bold">Extern, Supply Chain Document Processing Extern</h3>
-      <p>Spring 2026, remote</p>
+      <p>March to June 2026, remote</p>
       <ul className="list-disc pl-6">
         <li>Built Python tools that read pharmaceutical documents automatically, cutting manual work.</li>
         <li>
