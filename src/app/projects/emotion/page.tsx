@@ -39,8 +39,8 @@ export default function EmotionPage() {
   return (
     <main className="min-h-screen bg-paper p-8 text-ink">
       <article className="mx-auto max-w-2xl">
-        <Link href="/" className="text-violet underline">
-          Back to home
+        <Link href="/quick#projects" className="text-violet underline">
+          Back to projects
         </Link>
 
         <p className="mt-8 text-sm">Working app</p>

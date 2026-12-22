@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import GuidedDemo from "../../components/GuidedDemo";
 
 export const metadata: Metadata = {
   title: "PsychTime | Tatiana Lopez",
@@ -8,12 +9,40 @@ export const metadata: Metadata = {
     "A companion app that helps people ride out urges and notice their patterns.",
 };
 
+
+const demoSteps = [
+  {
+    title: "Who it's for",
+    text: "Someone who knows what they want an image to look like but can't describe it in a prompt.",
+  },
+  {
+    title: "What's hard today",
+    text: "The AI guesses wrong, and people rewrite the prompt again and again.",
+  },
+  {
+    title: "Watch it work",
+    text: "Circle part of an image, say what should change, and see a preview first.",
+  },
+  {
+    title: "Why it matters",
+    text: "People can correct a misunderstanding before anything is generated.",
+  },
+  {
+    title: "Try it",
+    text: "Open the prototype and click through it yourself.",
+    link: {
+      href: "https://www.figma.com/proto/ptigYLs4ZxECUS5IgwwGiE/SketchSpeak-Frameworks?node-id=0-1&t=G3eLflO4Fniv2J5V-1",
+      label: "Try the Figma prototype",
+    },
+  },
+];
+
 export default function PsychTimePage() {
   return (
     <main className="min-h-screen bg-paper p-8 text-ink">
       <article className="mx-auto max-w-2xl">
-        <Link href="/" className="text-violet underline">
-          Back to home
+        <Link href="/quick#projects" className="text-violet underline">
+          Back to projects
         </Link>
 
         <p className="mt-8 text-sm">In progress</p>
