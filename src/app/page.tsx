@@ -3,39 +3,36 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Clock from "./components/Clock";
 import ContactPopup from "./components/ContactPopup";
+import DeskCat from "./components/DeskCat";
 import DesktopIcon from "./components/DesktopIcon";
-import type { IconName } from "./components/DesktopIcon";
 import DesktopWindow from "./components/DesktopWindow";
 import Draggable from "./components/Draggable";
 import DoodlePad from "./components/DoodlePad";
 import FollowPointer from "./components/FollowPointer";
+import FunFacts from "./components/FunFacts";
 import IdBadge from "./components/IdBadge";
 import Laptop from "./components/Laptop";
+import MusicPlayer from "./components/MusicPlayer";
 import ProjectPlayer from "./components/ProjectPlayer";
 import PurpleCamera from "./components/PurpleCamera";
 import Wallpaper from "./components/Wallpaper";
 import type { WallpaperKind } from "./components/Wallpaper";
 import ClickSpark from "./components/reactbits/ClickSpark";
+import { icons } from "./content/icons";
+import type { WindowId } from "./content/icons";
 
-type WindowId = "projects" | "about" | "contact" | "camera" | "doodles";
-
-const icons: { id: WindowId; label: string; icon: IconName }[] = [
-  { id: "projects", label: "Projects", icon: "player" },
-  { id: "about", label: "About me", icon: "badge" },
-  { id: "contact", label: "Contact", icon: "contact" },
-  { id: "camera", label: "Camera", icon: "camera" },
-  { id: "doodles", label: "Doodles", icon: "doodle" },
-];
-
-const wallpapers: WallpaperKind[] = ["liquid", "glitter", "swirl"];
+const wallpapers: WallpaperKind[] = ["liquid", "glitter", "stars"];
 
 // Where each window opens. On a phone they all use the full width.
 const places: Record<WindowId, string> = {
-  projects: "inset-x-2 top-2 md:right-auto md:left-36 md:top-6 md:w-[32rem]",
+  projects: "inset-x-2 top-2 md:right-auto md:left-36 md:top-6 md:w-[36rem]",
   about: "inset-x-2 top-0 md:left-auto md:right-6 md:top-0 md:w-72",
   contact: "inset-x-2 top-2 md:right-auto md:left-72 md:top-96 md:w-96",
   camera: "inset-x-2 top-2 md:right-auto md:left-48 md:top-20 md:w-[38rem]",
+  facts: "inset-x-2 top-2 md:right-auto md:left-80 md:top-24 md:w-[31rem]",
+  music: "inset-x-2 top-2 md:right-auto md:left-[46rem] md:top-6 md:w-72 max-lg:md:left-72",
   doodles: "inset-x-2 top-2 md:right-auto md:left-56 md:top-16 md:w-[36rem]",
 };
 
@@ -67,14 +64,16 @@ export default function Home() {
     requestAnimationFrame(() => document.getElementById(`icon-${id}`)?.focus());
   }
 
-  function enterDesktop() {
+  // Each icon on the laptop opens its own window here
+  function enterDesktop(id?: WindowId) {
     const hasRoom = window.matchMedia("(min-width: 768px)").matches;
     const saved = wallpapers.find((item) => item === localStorage.getItem("wallpaper"));
     if (saved) setWallpaper(saved);
     // Visitors who ask for less motion go straight to the desktop
     const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setScene(lessMotion ? "desktop" : "zooming");
-    setOpenWindows(hasRoom ? ["about", "projects"] : []);
+    const first: WindowId[] = hasRoom ? ["about", "projects"] : [];
+    setOpenWindows(id ? [...first.filter((item) => item !== id), id] : first);
   }
 
   function changeWallpaper() {
@@ -126,7 +125,7 @@ export default function Home() {
     ),
     camera: (
       <DesktopWindow
-        title="Camera"
+        title="Photos"
         isActive={front === "camera"}
         onFocus={() => openWindow("camera")}
         onClose={() => closeWindow("camera")}
@@ -136,6 +135,19 @@ export default function Home() {
         <PurpleCamera />
       </DesktopWindow>
     ),
+    facts: (
+      <DesktopWindow
+        title="Fun facts"
+        isActive={front === "facts"}
+        onFocus={() => openWindow("facts")}
+        onClose={() => closeWindow("facts")}
+        isFull={fullWindow === "facts"}
+        onToggleFull={() => toggleFull("facts")}
+      >
+        <FunFacts />
+      </DesktopWindow>
+    ),
+    music: <MusicPlayer onFocus={() => openWindow("music")} onClose={() => closeWindow("music")} />,
     doodles: (
       <DesktopWindow
         title="Doodles"
@@ -175,7 +187,7 @@ export default function Home() {
       <h1 className="sr-only">Tatiana Lopez&apos;s desktop</h1>
 
       <div className="relative flex-1 overflow-auto">
-        <div className={`flex-wrap gap-x-6 gap-y-3 p-4 md:flex md:w-28 md:flex-col md:gap-2 ${
+        <div className={`flex-wrap gap-x-6 gap-y-3 p-4 md:flex md:h-full md:w-min md:flex-col md:content-start md:gap-0 ${
             openWindows.length > 0 ? "hidden" : "flex"
           }`}>
           {icons.map((item) => (
@@ -206,8 +218,10 @@ export default function Home() {
       {/* Taskbar */}
       <nav
         aria-label="Taskbar"
-        className="relative flex items-center gap-2 border-t-2 border-lilac bg-plum p-2 font-semibold text-white"
+        className="relative flex items-center gap-2 border-t-2 border-lilac gloss-dark p-2 font-semibold text-white"
       >
+        {/* The cat hides while a window needs the space */}
+        <div className={openWindows.length > 0 ? "max-md:hidden" : ""}>{!fullWindow && <DeskCat />}</div>
         <div className="flex flex-1 gap-2 overflow-x-auto">
           {icons
             .filter((item) => openWindows.includes(item.id))
@@ -230,6 +244,7 @@ export default function Home() {
         <Link href="/quick" className="shrink-0 rounded bg-paper px-3 py-1 text-violet">
           Quick view
         </Link>
+        <Clock />
       </nav>
     </div>
   );
@@ -239,7 +254,7 @@ export default function Home() {
       {/* Little stars burst from every click, except while someone is doodling */}
       <ClickSpark
         shape="star"
-        sparkColor={["#ffffff", "#E1CCF8", "#B698E1"]}
+        sparkColor={["#ffffff", "#E1CCF8", "#B6F3FF", "#FFC4E4"]}
         sparkSize={18}
         sparkRadius={42}
         disabled={front === "doodles"}

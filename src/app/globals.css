@@ -12,6 +12,7 @@
 
 @theme inline {
   --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-pixel: var(--font-pixelify), monospace;
 }
 
 /* Use the class "font-fancy" on names and titles */
@@ -49,10 +50,91 @@
     to { transform: perspective(1600px) rotateX(0deg); }
   }
 
+  /* The cat blinks, then flicks its tail. Its three pictures sit side by side in one file. */
+  --animate-cat: cat 5s steps(1) infinite;
+
+  @keyframes cat {
+    0%, 100% { background-position: 0 0; }
+    40% { background-position: -72px 0; }
+    43% { background-position: 0 0; }
+    70% { background-position: -144px 0; }
+    76% { background-position: 0 0; }
+    82% { background-position: -144px 0; }
+    88% { background-position: 0 0; }
+  }
+
+  /* The star wallpaper slides by exactly one tile, so the loop never shows */
+  --animate-drift: drift 80s linear infinite;
+
+  @keyframes drift {
+    to { transform: translate(320px, 320px); }
+  }
+
+  /* Wallpaper stars */
+  --animate-twinkle: twinkle 4.5s ease-in-out infinite;
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; scale: 1; }
+    50% { opacity: 0.25; scale: 0.55; }
+  }
+
+  /* The camera's photos fade up, with a soft flash */
+  --animate-develop: develop 450ms ease-out;
+  --animate-flash: flash 400ms ease-out;
+
+  @keyframes develop {
+    from { opacity: 0; filter: brightness(2.2); }
+  }
+  @keyframes flash {
+    from { opacity: 0.55; }
+    to { opacity: 0; }
+  }
+
   --animate-cursor: cursor 1s steps(1) infinite;
 
   @keyframes cursor {
     50% { opacity: 0; }
+  }
+}
+
+/* Early 2000s shine */
+@layer components {
+  .gloss-dark {
+    background: linear-gradient(#8a55a8, #653a80 48%, #4f2e62 52%, #5d3673);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+  /* Windows and small buttons look raised: light on the top and left, dark on the bottom and right */
+  .raised {
+    background-color: #d8cfe4;
+    box-shadow: inset 2px 2px 0 white, inset -2px -2px 0 var(--color-orchid);
+  }
+  .raised-button:active {
+    box-shadow: inset 2px 2px 0 var(--color-orchid), inset -2px -2px 0 white;
+  }
+  .gloss-light {
+    background: linear-gradient(#e6d5fb, #c9aeeb 48%, #b698e1 52%, #c6abea);
+    box-shadow: inset 0 1px 0 white;
+  }
+  .chrome {
+    background: linear-gradient(#ffffff, #d5cce2 45%, #b3a8c6 52%, #ece6f5);
+    box-shadow: 0 2px 4px rgb(19 9 24 / 0.5), inset 0 1px 1px white, inset 0 -1px 2px rgb(79 46 98 / 0.5);
+  }
+  /* Brushed metal: tiny specks over a gradient. Change these colors to repaint the iPod. */
+  .ipod {
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.22) 0.5px, transparent 1px) 0 0 / 3px 3px,
+      linear-gradient(100deg, #f3eff8, #bdb4ca 9%, #a99fb8 50%, #b4aac3 90%, #8b8199);
+    box-shadow: 0 18px 32px rgb(19 9 24 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.6), inset 0 -4px 6px rgb(19 9 24 / 0.25);
+  }
+  .ipod-middle {
+    background: linear-gradient(160deg, #a79db7, #c9c0d6);
+    box-shadow: 0 0 0 1px #8f86a0, inset 0 1px 3px rgb(19 9 24 / 0.3);
+  }
+  .camera-body {
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.09) 0.6px, transparent 1px) 0 0 / 4px 4px,
+      linear-gradient(#9365bf, #6f429a 12%, #5f3588 80%, #43245f);
+    box-shadow: 0 14px 28px rgb(19 9 24 / 0.45), inset 0 2px 1px rgb(255 255 255 / 0.5), inset 0 -3px 4px rgb(19 9 24 / 0.5);
   }
 }
 

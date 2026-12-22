@@ -7,27 +7,24 @@ type MiniWindowProps = {
   children: ReactNode;
 };
 
-// The small windows on the laptop's screen. Put one inside <Draggable> to make it move.
+// The small windows on the laptop's screen
 export default function MiniWindow({ title, onClose, className = "bg-paper", children }: MiniWindowProps) {
   return (
     <section
       aria-label={title}
-      className={`overflow-hidden rounded-lg border-2 border-plum shadow-xl ${className}`}
+      className={`raised border-2 border-ink p-1 drop-shadow-[5px_5px_0_rgb(19_9_24/0.3)]`}
     >
-      <div
-        data-drag-handle
-        className="flex items-center gap-1.5 bg-plum px-2.5 py-1 text-white select-none md:cursor-grab md:touch-none md:active:cursor-grabbing"
-      >
+      <div className="flex items-center gap-1.5 gloss-dark px-2.5 py-1 text-white select-none">
         <span aria-hidden="true" className="size-2 rounded-full max-md:hidden bg-lilac" />
         <span aria-hidden="true" className="size-2 rounded-full max-md:hidden bg-mist" />
-        <span className="ml-1 flex-1 truncate font-semibold text-sm">{title}</span>
+        <span className="ml-1 flex-1 truncate font-pixel">{title}</span>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label={`Close ${title}`} className="px-1 leading-none">
+          <button type="button" onClick={onClose} aria-label={`Close ${title}`} className="raised raised-button size-6 text-sm leading-none text-ink">
             ✕
           </button>
         )}
       </div>
-      {children}
+      <div className={`mt-1 border-2 border-orchid ${className}`}>{children}</div>
     </section>
   );
 }

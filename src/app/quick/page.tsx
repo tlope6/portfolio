@@ -158,7 +158,7 @@ export default function QuickView() {
       {/* The same taskbar idea as the desktop. It stays at the bottom while you scroll. */}
       <nav
         aria-label="Sections"
-        className="sticky bottom-0 z-10 flex items-center gap-1 border-t-2 border-lilac bg-plum p-2 font-semibold text-sm text-white sm:gap-2 sm:text-base"
+        className="sticky bottom-0 z-10 flex items-center gap-1 border-t-2 border-lilac gloss-dark p-2 font-semibold text-sm text-white sm:gap-2 sm:text-base"
       >
         <div className="flex flex-1 overflow-x-auto sm:gap-2">
           {sections.map((section) => (

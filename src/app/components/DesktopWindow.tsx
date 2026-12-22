@@ -43,7 +43,7 @@ export default function DesktopWindow({
       aria-label={title}
       onPointerDown={onFocus}
       onFocusCapture={onFocus}
-      className={`flex flex-col overflow-hidden rounded-lg border-2 border-plum bg-paper shadow-2xl ${
+      className={`flex flex-col raised border-2 border-ink p-1.5 drop-shadow-[6px_6px_0_rgb(19_9_24/0.3)] ${
         isFull ? "md:h-full" : ""
       }`}
     >
@@ -51,11 +51,11 @@ export default function DesktopWindow({
       <div
         data-drag-handle
         onDoubleClick={onToggleFull}
-        className={`flex items-center gap-3 px-3 py-1 select-none md:cursor-grab md:touch-none md:active:cursor-grabbing ${
-          isActive ? "bg-plum text-white" : "bg-lilac text-ink"
+        className={`flex items-center gap-3 py-1 pr-1 pl-3 select-none md:cursor-grab md:touch-none md:active:cursor-grabbing ${
+          isActive ? "gloss-dark text-white" : "gloss-light text-ink"
         }`}
       >
-        <h2 className="font-fancy text-lg">{title}</h2>
+        <h2 className="font-pixel text-lg">{title}</h2>
         {/* Grip lines, a hint that this bar can be dragged */}
         <span
           aria-hidden="true"
@@ -66,7 +66,7 @@ export default function DesktopWindow({
           onClick={onToggleFull}
           onDoubleClick={(event) => event.stopPropagation()}
           aria-label={isFull ? `Make ${title} smaller` : `Make ${title} full size`}
-          className="hidden size-7 items-center justify-center rounded border-2 border-current md:flex"
+          className="raised raised-button hidden size-7 items-center justify-center text-ink md:flex"
         >
           <span aria-hidden="true" className={`border-2 border-current ${isFull ? "h-1.5 w-2.5" : "size-3.5"}`} />
         </button>
@@ -75,14 +75,14 @@ export default function DesktopWindow({
           onClick={onClose}
           onDoubleClick={(event) => event.stopPropagation()}
           aria-label={`Close ${title}`}
-          className="size-7 rounded border-2 border-current leading-none"
+          className="raised raised-button size-7 leading-none text-ink"
         >
           ✕
         </button>
       </div>
 
       {/* Whatever you put inside the window */}
-      <div className={`text-ink ${isFull ? "md:flex-1 md:overflow-auto" : ""}`}>
+      <div className={`mt-1.5 min-h-0 overflow-hidden border-2 border-orchid text-ink ${isFull ? "md:flex-1 md:overflow-auto" : ""}`}>
         <div className={isFull ? "mx-auto max-w-4xl" : ""}>{children}</div>
       </div>
     </section>

@@ -5,6 +5,8 @@ export type Project = {
   stage: string;
   builtWith: string;
   href?: string;
+  // The demo video. "npm run videos" fills this in.
+  video?: string;
   image?: { src: string; alt: string };
 };
 

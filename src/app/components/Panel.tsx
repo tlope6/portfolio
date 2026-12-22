@@ -19,7 +19,7 @@ export default function Panel({ id, title, children }: PanelProps) {
         data-reveal
         className="overflow-hidden rounded-lg border-2 border-plum bg-paper text-ink shadow-xl"
       >
-      <div className="flex items-center gap-2 bg-plum px-4 py-2 text-white">
+      <div className="flex items-center gap-2 gloss-dark px-4 py-2 text-white">
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 text-mist" fill="currentColor">
           <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" />
         </svg>

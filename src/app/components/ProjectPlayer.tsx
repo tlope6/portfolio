@@ -4,6 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { project } from "../content/projects";
+import VideoScreen from "./VideoScreen";
+
+const skipButton = "chrome flex size-10 shrink-0 items-center justify-center rounded-full text-ink active:scale-95";
 
 export default function ProjectPlayer() {
   // Which project is on the screen
@@ -15,67 +18,38 @@ export default function ProjectPlayer() {
   const next = () => setCurrent((current + 1) % project.length);
 
   return (
-    <div>
-      {/* The player's screen */}
-      <div className="flex aspect-2/1 items-center justify-center bg-ink">
-        {item.image && (
-          <Image
-            key={item.slug}
-            src={item.image.src}
-            alt={item.image.alt}
-            width={1600}
-            height={800}
-            className="size-full object-contain"
-          />
-        )}
-      </div>
+    <div className="bg-ink text-paper">
+      {/* The demo video, or the project's picture until there is one. The key starts each video fresh. */}
+      {item.video ? (
+        <VideoScreen key={item.slug} src={item.video} poster={item.image?.src} title={item.title} />
+      ) : (
+        <div className="relative aspect-video">
+          {item.image && <Image src={item.image.src} alt={item.image.alt} fill className="object-contain" />}
+          <p className="absolute right-2 bottom-2 bg-plum px-2 font-pixel">Video coming soon</p>
+        </div>
+      )}
 
-      {/* What's playing */}
-      <div aria-live="polite" className="min-h-36 bg-ink px-4 pb-4 text-paper">
-        <p className="font-semibold text-lilac">
-          {current + 1} of {project.length} · {item.stage}
-        </p>
-        <h3 className="text-2xl font-bold">{item.title}</h3>
-        <p>{item.oneLiner}</p>
-        <p className="mt-1 text-sm text-mist">{item.builtWith}</p>
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center gap-3 bg-linear-to-b from-violet to-plum p-3">
-        <button
-          type="button"
-          onClick={previous}
-          aria-label="Previous project"
-          className="flex size-10 items-center justify-center rounded-full bg-mist text-ink"
-        >
+      {/* What's playing, and the buttons to change it */}
+      <div className="gloss-dark flex flex-wrap items-center gap-3 p-3">
+        <button type="button" onClick={previous} aria-label="Previous project" className={skipButton}>
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="currentColor">
             <path d="M4 4h2v12H4zM16 4v12L7 10z" />
           </svg>
         </button>
-        <button
-          type="button"
-          onClick={next}
-          aria-label="Next project"
-          className="flex size-10 items-center justify-center rounded-full bg-mist text-ink"
-        >
+        <button type="button" onClick={next} aria-label="Next project" className={skipButton}>
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="currentColor">
             <path d="M14 4h2v12h-2zM4 4v12l9-6z" />
           </svg>
         </button>
-
-        {/* One segment per project; the bright one is on screen now */}
-        <div aria-hidden="true" className="flex flex-1 gap-1">
-          {project.map((track, index) => (
-            <span
-              key={track.slug}
-              className={`h-1.5 flex-1 rounded-full ${index === current ? "bg-white" : "bg-orchid"}`}
-            />
-          ))}
+        <div aria-live="polite" className="min-w-0 flex-1 leading-tight">
+          <h3 className="text-lg font-bold">{item.title}</h3>
+          <p className="text-sm text-mist">
+            {current + 1} of {project.length} · {item.stage}
+          </p>
         </div>
-
         {item.href && (
-          <Link href={item.href} className="rounded bg-paper px-3 py-2 font-bold text-violet">
-            See the demo
+          <Link href={item.href} className="rounded bg-paper px-3 py-2 text-center font-bold text-violet max-sm:w-full">
+            See the project
           </Link>
         )}
       </div>

@@ -22,7 +22,7 @@ export const experience: Experience[] = [
   {
     org: "Extern",
     title: "Supply Chain Document Processing Extern",
-    dates: "March to June 2026",
+    dates: "April to June 2026",
     place: "Remote",
     highlights: [
       "Built Python tools that read pharmaceutical documents automatically, cutting manual work.",

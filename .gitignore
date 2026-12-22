@@ -42,3 +42,6 @@ next-env.d.ts
 
 # full-size photos, which can contain your location
 /photo-originals/
+
+# full-size demo videos, which are too big for GitHub
+/video-originals/

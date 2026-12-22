@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import type { WindowId } from "../content/icons";
+import { portrait } from "../content/photos";
 import Keyboard from "./Keyboard";
 import LaptopScreen from "./LaptopScreen";
 import useTyping from "./useTyping";
@@ -28,7 +31,7 @@ function Typed({ text, count, hasCursor }: { text: string; count: number; hasCur
   );
 }
 
-export default function Laptop({ onEnter }: { onEnter: () => void }) {
+export default function Laptop({ onEnter }: { onEnter: (id?: WindowId) => void }) {
   const laptopRef = useRef<HTMLDivElement>(null);
   const lidRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -100,7 +103,8 @@ export default function Laptop({ onEnter }: { onEnter: () => void }) {
     else if (key.length === 1) setNote((text) => (text ?? "") + key);
   }
 
-  function enter() {
+  // Zooms into the desktop. Clicking an icon also says which window to open.
+  function enter(id?: WindowId) {
     // If the lid is still opening, finish that first so the screen is measured correctly
     lidRef.current?.getAnimations().forEach((animation) => animation.finish());
 
@@ -118,7 +122,7 @@ export default function Laptop({ onEnter }: { onEnter: () => void }) {
         transform: `translate(${window.innerWidth / 2 - centerX}px, ${window.innerHeight / 2 - centerY}px) scale(${scale})`,
       });
     }
-    onEnter();
+    onEnter(id);
   }
 
   return (
@@ -155,19 +159,37 @@ export default function Laptop({ onEnter }: { onEnter: () => void }) {
 
             {/* Everything on the screen fades away as the zoom begins */}
             <div className={`w-full transition-opacity duration-300 ${zoom ? "opacity-0" : ""}`}>
-              <LaptopScreen note={note} setNote={setNote} noteRef={noteRef}>
+              <LaptopScreen onOpen={enter} note={note} setNote={setNote} noteRef={noteRef}>
                 <div className="p-4 md:p-[2cqw]">
-                  <h1 className="font-fancy text-4xl text-violet md:text-[5cqw] md:leading-tight">
-                    <span className="sr-only">{name}</span>
-                    <Typed text={name} count={count} hasCursor={count <= name.length} />
-                  </h1>
-                  <p className="mt-2 md:mt-[0.6cqw] md:text-[max(0.85rem,2cqw)] md:leading-normal">
-                    <span className="sr-only">{oneLiner}</span>
-                    <Typed text={oneLiner} count={count - name.length - 1} hasCursor={count > name.length} />
-                  </p>
+                  <div className="flex items-center gap-4 md:gap-[2cqw]">
+                    {portrait && (
+                      <Image
+                        src={portrait.src}
+                        alt={portrait.alt}
+                        width={300}
+                        height={300}
+                        preload
+                        draggable={false}
+                        className="aspect-square w-24 shrink-0 border-2 border-plum object-cover md:w-[15cqw]"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <h1 className="font-fancy text-3xl leading-tight text-violet md:text-[4.6cqw]">
+                        <span className="sr-only">{name}</span>
+                        <Typed text={name} count={count} hasCursor={count <= name.length} />
+                      </h1>
+                      <p className="mt-1 max-md:hidden md:mt-[0.6cqw] md:text-[max(0.85rem,2cqw)] md:leading-normal">
+                        <span className="sr-only">{oneLiner}</span>
+                        <Typed text={oneLiner} count={count - name.length - 1} hasCursor={count > name.length} />
+                      </p>
+    
+                    </div>
+                  </div>
+                  {/* On a phone the one-liner goes under the photo, where there's room */}
+                  <p className="mt-3 md:hidden">{oneLiner}</p>
 
                   <div className="mt-4 grid gap-3 md:mt-[1.8cqw] md:grid-cols-2 md:text-[max(0.8rem,1.85cqw)]">
-                    <button ref={enterRef} type="button" onClick={enter} className="keycap keycap-dark md:px-2">
+                    <button ref={enterRef} type="button" onClick={() => enter()} className="keycap keycap-dark md:px-2">
                       Enter desktop
                       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <path d="M17 3v8H4M8 6.5L3.5 11 8 15.5" />
@@ -184,9 +206,9 @@ export default function Laptop({ onEnter }: { onEnter: () => void }) {
         </div>
       </div>
 
-      {/* A hint, for people with a mouse and room to drag */}
+      {/* A hint, for people with a keyboard */}
       <p className="pointer-events-none absolute inset-x-0 bottom-[6cqw] z-10 hidden text-center font-semibold text-[max(0.75rem,1.6cqw)] text-ink md:block">
-        Drag the windows, or type me a note
+        Click an icon, or type me a note
       </p>
 
       {/* Base. It's only decoration, so screen readers skip it. */}
