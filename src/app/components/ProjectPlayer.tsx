@@ -32,7 +32,7 @@ export default function ProjectPlayer() {
 
       {/* What's playing */}
       <div aria-live="polite" className="min-h-36 bg-ink px-4 pb-4 text-paper">
-        <p className="font-pixel text-lilac">
+        <p className="font-semibold text-lilac">
           {current + 1} of {project.length} · {item.stage}
         </p>
         <h3 className="text-2xl font-bold">{item.title}</h3>

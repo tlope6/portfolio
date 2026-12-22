@@ -45,7 +45,7 @@ export default function SketchSpeakPage() {
         </Link>
 
         <p className="mt-8 text-sm">Figma prototype</p>
-        <h1 className="text-4xl font-bold text-violet">SketchSpeak</h1>
+        <h1 className="text-4xl font-fancy text-violet">SketchSpeak</h1>
         <p className="mt-2 text-xl">
           Edit AI images by sketching, pointing and talking, and see what the AI
           understood first.

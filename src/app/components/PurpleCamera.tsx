@@ -42,7 +42,7 @@ export default function PurpleCamera() {
                 <circle cx="40" cy="30" r="15" />
                 <path d="M34 27v1M46 27v1M33 34c4 5 10 5 14 0" />
               </svg>
-              <p className="font-pixel text-xl">Photos coming soon</p>
+              <p className="font-fancy text-xl">Photos coming soon</p>
             </div>
           )}
           {photo && (
@@ -72,7 +72,7 @@ export default function PurpleCamera() {
               ▶
             </button>
           </div>
-          <p aria-hidden="true" className="font-pixel text-mist">TL-2003</p>
+          <p aria-hidden="true" className="font-semibold text-mist">TL-2003</p>
         </div>
       </div>
     </div>

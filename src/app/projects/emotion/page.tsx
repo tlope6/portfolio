@@ -44,7 +44,7 @@ export default function EmotionPage() {
         </Link>
 
         <p className="mt-8 text-sm">Working app</p>
-        <h1 className="text-4xl font-bold text-violet">eMotion</h1>
+        <h1 className="text-4xl font-fancy text-violet">eMotion</h1>
         <p className="mt-2 text-xl">
           A webcam app that reads hand gestures and responds with calming prompts.
         </p>

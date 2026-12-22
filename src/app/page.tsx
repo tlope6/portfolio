@@ -45,6 +45,8 @@ export default function Home() {
   const desktopRef = useRef<HTMLDivElement>(null);
   // The open windows, from back to front. The last one is on top.
   const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
+  // The one window that fills the screen, if any
+  const [fullWindow, setFullWindow] = useState<WindowId | null>(null);
   const [wallpaper, setWallpaper] = useState<WallpaperKind>("liquid");
   const front = openWindows[openWindows.length - 1];
 
@@ -54,7 +56,12 @@ export default function Home() {
     setOpenWindows((list) => [...list.filter((item) => item !== id), id]);
   }
 
+  function toggleFull(id: WindowId) {
+    setFullWindow((current) => (current === id ? null : id));
+  }
+
   function closeWindow(id: WindowId) {
+    setFullWindow((current) => (current === id ? null : current));
     setOpenWindows((list) => list.filter((item) => item !== id));
     // Wait for the icons to be back on screen, then return to the one that opened it
     requestAnimationFrame(() => document.getElementById(`icon-${id}`)?.focus());
@@ -98,6 +105,8 @@ export default function Home() {
         isActive={front === "projects"}
         onFocus={() => openWindow("projects")}
         onClose={() => closeWindow("projects")}
+        isFull={fullWindow === "projects"}
+        onToggleFull={() => toggleFull("projects")}
       >
         <ProjectPlayer />
       </DesktopWindow>
@@ -109,6 +118,8 @@ export default function Home() {
         isActive={front === "contact"}
         onFocus={() => openWindow("contact")}
         onClose={() => closeWindow("contact")}
+        isFull={fullWindow === "contact"}
+        onToggleFull={() => toggleFull("contact")}
       >
         <ContactPopup />
       </DesktopWindow>
@@ -119,6 +130,8 @@ export default function Home() {
         isActive={front === "camera"}
         onFocus={() => openWindow("camera")}
         onClose={() => closeWindow("camera")}
+        isFull={fullWindow === "camera"}
+        onToggleFull={() => toggleFull("camera")}
       >
         <PurpleCamera />
       </DesktopWindow>
@@ -129,6 +142,8 @@ export default function Home() {
         isActive={front === "doodles"}
         onFocus={() => openWindow("doodles")}
         onClose={() => closeWindow("doodles")}
+        isFull={fullWindow === "doodles"}
+        onToggleFull={() => toggleFull("doodles")}
       >
         <DoodlePad />
       </DesktopWindow>
@@ -181,6 +196,7 @@ export default function Home() {
               key={item.id}
               className={`pb-4 ${places[item.id]}`}
               zIndex={10 + openWindows.indexOf(item.id)}
+              isFull={fullWindow === item.id}
             >
               {windows[item.id]}
             </Draggable>
@@ -190,7 +206,7 @@ export default function Home() {
       {/* Taskbar */}
       <nav
         aria-label="Taskbar"
-        className="relative flex items-center gap-2 border-t-2 border-lilac bg-plum p-2 font-pixel text-white"
+        className="relative flex items-center gap-2 border-t-2 border-lilac bg-plum p-2 font-semibold text-white"
       >
         <div className="flex flex-1 gap-2 overflow-x-auto">
           {icons

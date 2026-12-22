@@ -50,7 +50,7 @@ export default function QuickView() {
               delay={35}
               duration={0.6}
               textAlign="left"
-              className="font-pixel text-5xl text-violet sm:text-7xl"
+              className="font-fancy text-5xl text-violet sm:text-7xl"
             />
             {/* The effect hides the name until it runs, so show it if JavaScript is off */}
             <noscript>
@@ -59,17 +59,17 @@ export default function QuickView() {
             <p className="mt-4 max-w-xl text-xl sm:text-2xl">
               I build prototypes that show people why a product matters to them.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-4">
               <a
                 href="/projects/Resume/resume.pdf"
                 download="Tatiana-Lopez-Resume.pdf"
-                className="rounded border-2 border-violet bg-violet px-4 py-2 font-bold text-white hover:bg-plum"
+                className="keycap keycap-dark"
               >
                 Download résumé
               </a>
               <Link
                 href="/"
-                className="rounded border-2 border-violet px-4 py-2 font-bold text-violet hover:bg-mist"
+                className="keycap keycap-light"
               >
                 Explore my desktop
               </Link>
@@ -158,7 +158,7 @@ export default function QuickView() {
       {/* The same taskbar idea as the desktop. It stays at the bottom while you scroll. */}
       <nav
         aria-label="Sections"
-        className="sticky bottom-0 z-10 flex items-center gap-1 border-t-2 border-lilac bg-plum p-2 font-pixel text-sm text-white sm:gap-2 sm:text-base"
+        className="sticky bottom-0 z-10 flex items-center gap-1 border-t-2 border-lilac bg-plum p-2 font-semibold text-sm text-white sm:gap-2 sm:text-base"
       >
         <div className="flex flex-1 overflow-x-auto sm:gap-2">
           {sections.map((section) => (

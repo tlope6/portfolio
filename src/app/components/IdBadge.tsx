@@ -48,31 +48,28 @@ export default function IdBadge({ onFocus, onClose }: IdBadgeProps) {
                 <Image
                   src={portrait.src}
                   alt={portrait.alt}
-                  width={224}
-                  height={224}
+                  width={320}
+                  height={320}
                   draggable={false}
-                  className="size-28 rounded-lg object-cover"
+                  className="size-40 rounded-lg object-cover"
                 />
               ) : (
                 <div
                   aria-hidden="true"
-                  className="flex size-28 items-center justify-center rounded-lg bg-violet font-pixel text-5xl text-white"
+                  className="flex size-40 items-center justify-center rounded-lg bg-violet font-fancy text-5xl text-white"
                 >
                   TL
                 </div>
               )}
-              <h2 className="mt-3 text-2xl font-bold text-violet">Tatiana Lopez</h2>
+              <h2 className="mt-3 text-2xl font-fancy text-violet">Tatiana Lopez</h2>
               <p>Computer science and psychology</p>
               <p className="text-sm">University of Illinois Chicago, class of 2027</p>
-              <p className="mt-3 text-sm">
-                <strong>Looking for:</strong> technical product management and sales engineering
-              </p>
             </div>
           </div>
 
           <div className={`${side} rotate-y-180`} inert={!isFlipped}>
             <div className="size-full rounded-lg bg-paper p-4 text-ink">
-              <h2 className="font-pixel text-xl text-violet">Experience</h2>
+              <h2 className="font-fancy text-xl text-violet">Experience</h2>
               <ul className="mt-2 grid gap-3">
                 {experience.map((job) => (
                   <li key={job.org}>

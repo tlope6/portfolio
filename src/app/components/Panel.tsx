@@ -23,7 +23,7 @@ export default function Panel({ id, title, children }: PanelProps) {
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 text-mist" fill="currentColor">
           <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" />
         </svg>
-        <h2 id={`${id}-title`} className="font-pixel text-xl">
+        <h2 id={`${id}-title`} className="font-fancy text-xl">
           {title}
         </h2>
       </div>

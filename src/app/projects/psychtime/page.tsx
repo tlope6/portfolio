@@ -46,7 +46,7 @@ export default function PsychTimePage() {
         </Link>
 
         <p className="mt-8 text-sm">In progress</p>
-        <h1 className="text-4xl font-bold text-violet">PsychTime</h1>
+        <h1 className="text-4xl font-fancy text-violet">PsychTime</h1>
         <p className="mt-2 text-xl">
           A companion app that helps people ride out urges and notice their
           patterns.

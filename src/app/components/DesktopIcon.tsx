@@ -50,20 +50,28 @@ type DesktopIconProps = {
   label: string;
   icon: IconName;
   onOpen: () => void;
+  // The smaller version for the laptop's screen
+  isSmall?: boolean;
 };
 
-export default function DesktopIcon({ id, label, icon, onOpen }: DesktopIconProps) {
+export default function DesktopIcon({ id, label, icon, onOpen, isSmall = false }: DesktopIconProps) {
   return (
     <button
       type="button"
       id={id}
       onClick={onOpen}
-      className="flex w-20 flex-col md:w-24 items-center gap-1 rounded p-2 hover:bg-ink/30 focus-visible:outline-2 focus-visible:outline-white"
+      className={`flex flex-col items-center gap-1 rounded hover:bg-ink/30 focus-visible:outline-2 focus-visible:outline-white ${
+        isSmall ? "p-1" : "w-20 p-2 md:w-24"
+      }`}
     >
-      <svg aria-hidden="true" viewBox="0 0 48 48" className="size-12 drop-shadow">
+      <svg aria-hidden="true" viewBox="0 0 48 48" className={`drop-shadow transition-transform duration-200 motion-safe:hover:-translate-y-1 ${
+          isSmall ? "size-10 md:size-[max(2rem,5cqw)]" : "size-12"
+        }`}>
         {drawings[icon]}
       </svg>
-      <span className="rounded bg-plum px-2 py-0.5 font-pixel text-sm whitespace-nowrap text-white">{label}</span>
+      <span className={`rounded bg-plum font-semibold whitespace-nowrap text-white ${
+          isSmall ? "px-1.5 text-xs" : "px-2 py-0.5 text-sm"
+        }`}>{label}</span>
     </button>
   );
 }

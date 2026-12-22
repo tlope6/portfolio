@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { email } from "../content/about";
 
-const email = "tatianamlopez27@gmail.com";
 
 export default function ContactPopup() {
   const [message, setMessage] = useState("");

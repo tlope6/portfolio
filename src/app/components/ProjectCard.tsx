@@ -38,7 +38,7 @@ export default function ProjectCard({ title, oneLiner, stage, builtWith, href, i
       )}
       <div className="flex flex-1 flex-col p-4">
         <p className="self-start rounded bg-mist px-2 py-0.5 text-sm">{stage}</p>
-        <h3 className="mt-2 text-2xl font-bold text-violet">{title}</h3>
+        <h3 className="mt-2 font-fancy text-2xl text-violet">{title}</h3>
         <p className="mt-1">{oneLiner}</p>
         <p className="mt-2 text-sm">{builtWith}</p>
         {href && (

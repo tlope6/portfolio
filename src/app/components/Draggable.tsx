@@ -6,11 +6,15 @@ import type { CSSProperties, PointerEvent, ReactNode } from "react";
 type DraggableProps = {
   className: string;
   zIndex: number;
+  // Fills the desktop instead of sitting where it was dragged
+  isFull?: boolean;
+  // Runs when the window is touched, to bring it to the front
+  onFront?: () => void;
   children: ReactNode;
 };
 
 // Wraps a window so it can be moved by any part marked data-drag-handle
-export default function Draggable({ className, zIndex, children }: DraggableProps) {
+export default function Draggable({ className, zIndex, isFull = false, onFront, children }: DraggableProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   // How the drag began, or null when nothing is being dragged
   const drag = useRef<{ startX: number; startY: number; minX: number; maxX: number; minY: number; maxY: number } | null>(null);
@@ -21,7 +25,7 @@ export default function Draggable({ className, zIndex, children }: DraggableProp
     const target = event.target as Element;
     const box = boxRef.current;
     const desktop = box?.parentElement;
-    if (event.button !== 0 || !box || !desktop) return;
+    if (event.button !== 0 || isFull || !box || !desktop) return;
     if (!target.closest("[data-drag-handle]") || target.closest("button, a")) return;
     // Phones show one full-width window at a time, so there's nothing to drag
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -37,12 +41,16 @@ export default function Draggable({ className, zIndex, children }: DraggableProp
       minY: offset.y + desktopArea.top - boxArea.top,
       maxY: offset.y + desktopArea.bottom - boxArea.top - 48,
     };
-    box.setPointerCapture(event.pointerId);
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const start = drag.current;
     if (!start) return;
+    // Hold on to the mouse once it really moves, so plain clicks and double-clicks still work
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (event.buttons === 0) return stopDrag();
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const x = event.clientX - start.startX;
     const y = event.clientY - start.startY;
     setOffset({
@@ -58,11 +66,17 @@ export default function Draggable({ className, zIndex, children }: DraggableProp
   return (
     <div
       ref={boxRef}
-      onPointerDown={startDrag}
+      onPointerDown={(event) => {
+        onFront?.();
+        startDrag(event);
+      }}
+      onFocusCapture={onFront}
       onPointerMove={moveDrag}
       onPointerUp={stopDrag}
       onPointerCancel={stopDrag}
-      className={`absolute md:translate-x-(--drag-x) md:translate-y-(--drag-y) ${className}`}
+      className={`absolute md:translate-x-(--drag-x) md:translate-y-(--drag-y) ${className} ${
+        isFull ? "md:inset-2! md:w-auto! md:translate-none! md:pb-0!" : ""
+      }`}
       style={{ zIndex, "--drag-x": `${offset.x}px`, "--drag-y": `${offset.y}px` } as CSSProperties}
     >
       {children}
