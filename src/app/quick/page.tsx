@@ -79,7 +79,7 @@ export default function QuickView() {
         </header>
 
         <Panel id="projects" title="Projects">
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {project.map((item) => (
               <ProjectCard
                 key={item.slug}

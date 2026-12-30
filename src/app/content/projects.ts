@@ -47,4 +47,16 @@ export const project: Project[] = [
       alt: "PsychTime's logo, a purple jellyfish above the app's name",
     },
   },
+  {
+    slug: "supply-chain",
+    title: "Supply Chain Assistant",
+    oneLiner: "Checks invoices against purchase orders and flags what doesn't match.",
+    stage: "In progress",
+    builtWith: "Python, FastAPI, Tesseract OCR, React",
+    href: "/projects/supply-chain",
+    image: {
+      src: "/projects/SupplyChain/supply-chain-cover.webp",
+      alt: "The assistant comparing an invoice with its order, with a red warning that 75 units were billed but 65 were ordered",
+    },
+  },
 ];
